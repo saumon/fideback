@@ -63,7 +63,7 @@ bin/ci
 
 Les tests système lancent Chrome headless et durent plus longtemps que les autres : laisse-leur le temps de finir (délai de la commande relevé) au lieu de les interrompre. `bin/ci` rejoue les tests et RuboCop, et ajoute les audits (gems, importmap), Brakeman et les seeds : ne saute aucune de ces quatre commandes parce qu'une précédente a déjà passé.
 
-Si `ruby` est introuvable dans le `PATH`, retrouve l'installation Ruby de la machine (version de `.ruby-version`) et ajuste le `PATH` pour la commande ; si tu n'y arrives pas, arrête-toi et explique.
+Préfixe ces commandes par `source /usr/local/rvm/scripts/rvm && rvm use "$(cat .ruby-version)"` : ajouter seulement Ruby au `PATH` ne suffit pas quand le shell garde les gems d'une autre version. Si tu n'y arrives pas, arrête-toi et explique.
 
 **Refus de committer.** Si l'une des quatre commandes échoue, y compris les tests système ou `bin/ci`, ou ne peut pas s'exécuter (Chrome absent, délai dépassé, commande interrompue), **arrête-toi** : montre la sortie utile (échecs, offenses, avertissements Brakeman, vulnérabilités) et refuse de passer aux étapes 4 à 7. Aucun fichier n'est stagé, aucun commit ni push n'est fait, même si l'utilisateur le demande en cours de route : seul un nouveau passage du skill avec les quatre commandes au vert permet de committer. Ne contourne pas l'échec, ne désactive aucun test ni aucune règle, ne relance pas en boucle un test instable pour obtenir un vert sans en parler. L'utilisateur corrige, ou te demande de le faire, puis relance le skill.
 

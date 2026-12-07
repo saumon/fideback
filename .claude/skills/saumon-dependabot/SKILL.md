@@ -71,7 +71,7 @@ bin/rails test:system
 bin/ci
 ```
 
-Si `ruby` est introuvable dans le `PATH`, utilise `export PATH=/usr/local/rvm/rubies/ruby-3.4.13/bin:$PATH` ; si tu n'y arrives pas, arrête-toi et explique.
+Préfixe ces commandes, `bundle install` compris, par `source /usr/local/rvm/scripts/rvm && rvm use "$(cat .ruby-version)"` : ajouter seulement Ruby au `PATH` ne suffit pas quand le shell garde les gems d'une autre version. Si tu n'y arrives pas, arrête-toi et explique.
 
 Les tests système lancent Chrome headless et durent plus longtemps : laisse-leur le temps de finir (délai de la commande relevé) au lieu de les interrompre. `bin/ci` rejoue les tests et RuboCop, et ajoute les audits, Brakeman et les seeds : ne saute aucune des quatre commandes parce qu'une précédente a déjà passé.
 

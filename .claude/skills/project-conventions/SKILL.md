@@ -18,8 +18,9 @@ user-invocable: false
 - L'icône a une seule source, `public/icon.svg` ; les versions binaires se régénèrent avec `ruby script/icons`.
 
 ## Exécuter les commandes
-- Ruby 3.4.13 n'est pas dans le `PATH` du shell. Préfixe :
-  `export PATH=/usr/local/rvm/rubies/ruby-3.4.13/bin:$PATH`
+- Ruby n'est pas toujours dans le `PATH` du shell, qui peut aussi garder les gems d'une autre version. Préfixe :
+  `source /usr/local/rvm/scripts/rvm && rvm use "$(cat .ruby-version)"`
+  Ajouter seulement Ruby au `PATH` ne suffit pas. L'avertissement « PATH is not properly set up » de RVM est sans effet.
 - Tests : `bin/rails test` ; tests système (Chrome headless) : `bin/rails test:system`.
 - Avant de fusionner : `bin/ci` (RuboCop, bundler-audit, importmap audit, Brakeman, tests, seeds). Il n'inclut pas les tests système.
 - Le style Ruby suit RuboCop omakase (`bin/rubocop`).

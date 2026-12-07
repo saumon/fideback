@@ -12,7 +12,7 @@ Ce skill ne lance aucune vérification de code (tests, RuboCop, `bin/ci`) : c'es
 
 Règles valables pour tout le skill :
 - Kamal déploie le **commit** (image tagguée par son hash), pas le répertoire de travail.
-- Toutes les commandes Kamal visent la production avec `-d production`, et Ruby n'est pas dans le `PATH` : préfixe chaque commande Kamal par `export PATH=/usr/local/rvm/rubies/ruby-3.4.13/bin:$PATH`.
+- Toutes les commandes Kamal visent la production avec `-d production`, après avoir chargé la version de Ruby du projet : préfixe chaque commande Kamal par `source /usr/local/rvm/scripts/rvm && rvm use "$(cat .ruby-version)"`. Ajouter seulement Ruby au `PATH` ne suffit pas : avec les gems d'une autre version, Kamal ne démarre pas, et les `2>/dev/null` ci-dessous masquent l'erreur (secrets ou version vides).
 - Aucune écriture git : pas de `stash`, de commit, de push ni de changement de branche à la place de l'utilisateur.
 - Aucun secret n'est jamais affiché ni lu directement. Ne lis aucun fichier de secrets ; n'exécute `bin/kamal secrets print -d production` que sous le filtre de l'étape 2, jamais seul.
 - Ne lance que les commandes Kamal décrites ici : `secrets print` (filtré), `app version`, `deploy`, `details`, `server exec` pour lire des logs, et `rollback` après confirmation. N'ajoute aucune option à `deploy` (`--skip-push`, `--version`…), n'utilise jamais `setup`, `remove`, `app exec` ni `server exec` pour autre chose que `docker logs`.
@@ -90,7 +90,7 @@ Ne déploie qu'après un « oui » explicite. Une réponse vide, « sans préfé
 Lance exactement :
 
 ```bash
-export PATH=/usr/local/rvm/rubies/ruby-3.4.13/bin:$PATH
+source /usr/local/rvm/scripts/rvm && rvm use "$(cat .ruby-version)"
 bin/kamal deploy -d production
 ```
 
