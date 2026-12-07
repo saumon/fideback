@@ -99,7 +99,7 @@ Les spécifications se valident avec `openspec validate --all --strict`. Le [fon
 
 | Domaine | Choix |
 |---|---|
-| Langage et framework | Ruby 3.4.13, Ruby on Rails 8.1.4 (monolithe) |
+| Langage et framework | Ruby 3.4.13, Ruby on Rails 8.1.4.1 (monolithe) |
 | Front | Hotwire (Turbo, Stimulus), importmap, Propshaft, CSS sans framework |
 | Données | SQLite, avec Solid Queue, Solid Cache et Solid Cable (aucun Redis) |
 | Authentification | [Devise](https://github.com/heartcombo/devise) (confirmable, recoverable, rememberable) |
