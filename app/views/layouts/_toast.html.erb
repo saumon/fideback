@@ -1,0 +1,6 @@
+<%# Un toast : rendu par le serveur pour un message du flash, ou vide dans le <template> que le contrôleur toasts copie. %>
+<%= tag.div class: css, role: ("alert" if type == "alert"), data: { toasts_target: "toast", turbo_temporary: true, action: "animationend->toasts#expire pointerdown->toasts#grab" } do %>
+  <span class="toast-dot" aria-hidden="true"></span>
+  <p><%= message %></p>
+  <button type="button" class="toast-close" aria-label="Fermer la notification" data-action="toasts#close">×</button>
+<% end %>

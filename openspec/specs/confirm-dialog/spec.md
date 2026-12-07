@@ -22,7 +22,7 @@ Le système SHALL demander la confirmation d'une action dans une boîte de dialo
 - **THEN** la même boîte s'ouvre dans l'espace des sondés, avec le même style que dans l'espace des managers
 
 ### Requirement: Actions concernées
-Le système SHALL passer par cette boîte pour toutes les actions qui demandent une confirmation : lancement, clôture et suppression d'une campagne, renvoi d'une invitation à un sondé ou à un manager invité, annulation d'une invitation, soumission définitive des réponses et suppression du compte.
+Le système SHALL passer par cette boîte pour toutes les actions qui demandent une confirmation : lancement, clôture et suppression d'une campagne, renvoi d'une invitation à un sondé ou à un manager invité, copie du lien personnel d'un sondé, annulation d'une invitation, soumission définitive des réponses et suppression du compte.
 
 #### Scenario: Renvoi à un sondé
 - **WHEN** un manager clique sur « Renvoyer » à côté d'un sondé
@@ -31,6 +31,10 @@ Le système SHALL passer par cette boîte pour toutes les actions qui demandent 
 #### Scenario: Annulation d'une invitation de manager
 - **WHEN** l'Admin clique sur « Annuler » à côté d'une invitation en attente
 - **THEN** la boîte demande « Annuler l'invitation de » suivi du nom de l'invité
+
+#### Scenario: Copie du lien d'un sondé
+- **WHEN** un manager active le bouton à icône « lien » à côté d'un sondé
+- **THEN** la boîte demande « Copier le lien de » suivi du nom du sondé, en ton neutre, avec un bouton de confirmation « Copier le lien »
 
 ### Requirement: Contenu de la boîte
 La boîte SHALL afficher un titre qui formule la question et, quand l'action le justifie, une phrase de détail qui dit ce qui va se passer. Elle SHALL proposer deux boutons : « Non, revenir », et un bouton de confirmation dont le libellé est celui du bouton cliqué.

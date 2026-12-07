@@ -278,7 +278,7 @@ class CampaignsTest < ActionDispatch::IntegrationTest
     end
     assert_response :unprocessable_entity
     assert_select "main form .callout-alert li"
-    assert_select ".toasts", count: 0
+    assert_select ".toast", count: 0
   end
 
   test "another manager's campaign behaves as if it did not exist" do

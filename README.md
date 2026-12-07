@@ -79,7 +79,7 @@ Les spécifications se valident avec `openspec validate --all --strict`. Le [fon
 - Campagnes (brouillon → en cours → clôturée) avec questions modifiables, suppression d'une campagne brouillon ou clôturée.
 - Modèles de questions : un modèle par défaut fourni à tous, et les modèles de chaque manager (ajout, modification, suppression), à choisir comme point de départ à la création d'une campagne.
 - Annuaire d'équipe réutilisable d'une campagne à l'autre, rôles *managé* et/ou *sondable*.
-- Suivi de l'avancement, relance des sondés, clôture automatique quand tous ont répondu (avec un e-mail au manager), synthèse nominative par managé.
+- Suivi de l'avancement, relance des sondés et copie de leur lien personnel, clôture automatique quand tous ont répondu (avec un e-mail au manager), synthèse nominative par managé.
 - Notifications Telegram en plus des e-mails, par un bot créé par le manager et réglé dans « Mon compte » (envoi seul, sans webhook).
 
 **Pour les sondés**
@@ -99,7 +99,7 @@ Les spécifications se valident avec `openspec validate --all --strict`. Le [fon
 
 | Domaine | Choix |
 |---|---|
-| Langage et framework | Ruby 3.4.6, Ruby on Rails 8.1.4 (monolithe) |
+| Langage et framework | Ruby 3.4.13, Ruby on Rails 8.1.4 (monolithe) |
 | Front | Hotwire (Turbo, Stimulus), importmap, Propshaft, CSS sans framework |
 | Données | SQLite, avec Solid Queue, Solid Cache et Solid Cable (aucun Redis) |
 | Authentification | [Devise](https://github.com/heartcombo/devise) (confirmable, recoverable, rememberable) |
@@ -110,7 +110,7 @@ Les spécifications se valident avec `openspec validate --all --strict`. Le [fon
 
 ## Démarrage rapide
 
-**Prérequis** : Ruby 3.4.6 (voir [`.ruby-version`](.ruby-version)) et Bundler. Chrome n'est nécessaire que pour les tests système et la régénération des icônes (Selenium Manager le télécharge).
+**Prérequis** : Ruby 3.4.13 (voir [`.ruby-version`](.ruby-version)) et Bundler. Chrome n'est nécessaire que pour les tests système et la régénération des icônes (Selenium Manager le télécharge).
 
 ```bash
 git clone git@github.com:saumon/fideback.git
@@ -131,7 +131,7 @@ Les variables se placent dans un fichier `.env` à la racine (ignoré par git, c
 
 | Variable | Rôle |
 |---|---|
-| `APP_HOST`, `APP_PORT`, `APP_PROTOCOL` | adresse publique utilisée dans les liens des e-mails (défaut : `localhost`, `3000`). Dès qu'`APP_HOST` est défini, seul `APP_PORT` fixe le port |
+| `APP_HOST`, `APP_PORT`, `APP_PROTOCOL` | adresse publique utilisée dans les liens des e-mails et dans le lien copié d'un sondé (défaut : `localhost`, `3000`). Dès qu'`APP_HOST` est défini, seul `APP_PORT` fixe le port |
 | `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | **obligatoires** pour envoyer des e-mails : s'il en manque une, SMTP est considéré comme non configuré |
 | `SMTP_DOMAIN`, `SMTP_AUTHENTICATION` (`plain`), `SMTP_ENABLE_STARTTLS_AUTO` (`true`), `SMTP_OPENSSL_VERIFY_MODE` | facultatives |
 | `SMTP_SENDER` (ou `MAILER_SENDER`) | adresse d'expéditeur de tous les e-mails |

@@ -1,4 +1,19 @@
 require "test_helper"
+require "capybara/selenium/driver_specializations/chrome_driver"
+
+# Entre deux tests, Capybara 3.40 vide les cookies et le stockage local de l'origine « * », que Chrome 158 refuse
+# (« * is not a valid URL »), ce qui fait échouer chaque test au nettoyage. On vide les cookies par la commande prévue
+# pour cela, et le stockage de l'origine du serveur de test. À retirer quand une version de Capybara le corrige.
+module ChromeSessionReset
+  def execute_cdp(command, params = {})
+    return super unless command == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    super("Network.clearBrowserCookies")
+    server = Capybara.current_session.server
+    super(command, params.merge(origin: server.base_url)) if server
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeSessionReset)
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   SCREEN_SIZE = [ 1400, 1400 ].freeze

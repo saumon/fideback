@@ -5,7 +5,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 // Turbo appelle `Turbo.config.forms.confirm(message, formulaire, bouton)` quand un déclencheur porte
 // `data-turbo-confirm` : la promesse rendue vaut true si l'utilisateur confirme, false sinon.
 // Le message devient le titre. Trois attributs facultatifs, lus sur le bouton puis sur le formulaire :
-// `data-turbo-confirm-detail` (phrase sous le titre), `-tone` (`danger` ou neutre) et `-icon` (send, lock, check, trash, warning).
+// `data-turbo-confirm-detail` (phrase sous le titre), `-tone` (`danger` ou neutre) et `-icon` (send, lock, check, trash, link, warning).
 // Le libellé de confirmation est celui du bouton cliqué. <dialog> fournit le fond inerte, le piège à focus et Échap.
 // La réponse est donnée au geste (bouton, Échap, voile), pas à l'événement `close` : il arrive en différé, et une boîte
 // rouverte entre-temps le recevrait à la place de la précédente.

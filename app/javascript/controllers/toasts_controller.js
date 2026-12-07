@@ -11,7 +11,7 @@ const SWIPE_RATIO = 0.35
 const SWIPE_SPEED = 0.5 // px/ms
 
 export default class extends Controller {
-  static targets = ["toast"]
+  static targets = ["toast", "template"]
 
   connect() {
     if (this.element.showPopover) {
@@ -37,6 +37,14 @@ export default class extends Controller {
     document.removeEventListener("visibilitychange", this.syncVisibility)
     this.barObserver?.disconnect()
     if (this.element.popover && this.element.matches(":popover-open")) this.element.hidePopover()
+  }
+
+  // Message créé dans le navigateur, sans réponse du serveur : une notice ou un avertissement.
+  add({ detail: { type = "notice", message } }) {
+    const toast = this.templateTarget.content.firstElementChild.cloneNode(true)
+    toast.classList.add("toast", "flash", `flash-${type}`)
+    toast.querySelector("p").textContent = message
+    this.show(toast)
   }
 
   show(toast) {

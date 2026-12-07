@@ -49,9 +49,22 @@
           <td class="cell-status"><span class="status status-<%= respondent.status %>"><%= t("respondent_status.#{respondent.status}") %></span></td>
           <td class="muted cell-invited" data-label="Invité le"><%= respondent.last_invited_at ? l(respondent.last_invited_at, format: :short) : "—" %></td>
           <% if @campaign.running? %>
-            <td class="cell-action">
+            <td class="cell-action" data-controller="copy-link" data-action="turbo:before-cache@document->copy-link#reset">
               <% if respondent.invitable? %>
+                <%# Masqué sans JavaScript, où il ne ferait rien ; le contrôleur le révèle. %>
+                <button type="button" class="btn-icon" hidden title="Copier le lien" aria-label="Copier le lien de <%= respondent.name %>"
+                        data-copy-link-target="button" data-action="copy-link#copy"
+                        data-copied-message="Lien de <%= respondent.name %> copié."
+                        data-turbo-confirm="Copier le lien de <%= respondent.name %> ?"
+                        data-turbo-confirm-detail="Ce lien est personnel : il permet de répondre au nom de <%= respondent.name %>. Ne le transmettez à personne d'autre."
+                        data-turbo-confirm-icon="link">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+                  <span class="visually-hidden">Copier le lien</span>
+                </button>
                 <%= button_to "Renvoyer", resend_campaign_respondent_path(@campaign, respondent), class: "link", form: { class: "inline", data: { turbo_confirm: "Renvoyer l'invitation à #{respondent.name} ?", turbo_confirm_detail: "Il reçoit de nouveau le même lien personnel.", turbo_confirm_icon: "send" } } %>
+                <%# Repli quand le presse-papiers est refusé. %>
+                <input type="text" class="copy-link-field" value="<%= respondent_personal_url(respondent) %>" readonly hidden
+                       aria-label="Lien de <%= respondent.name %>" data-copy-link-target="field">
               <% end %>
             </td>
           <% end %>

@@ -6,7 +6,7 @@ class ToastsTest < ActionDispatch::IntegrationTest
   test "a notice after a redirect is a toast outside the page content" do
     post close_campaign_path(campaigns(:running_campaign))
     follow_redirect!
-    assert_select "section.toasts[aria-live=polite][data-turbo-temporary] .toast.flash-notice", text: /Campagne clôturée/
+    assert_select "section.toasts[aria-live=polite] .toast.flash-notice[data-turbo-temporary]", text: /Campagne clôturée/
     assert_select "section.toasts .toast.flash-notice[role]", count: 0
     assert_select "section.toasts button.toast-close[aria-label]"
     assert_select "main .toast", count: 0
@@ -20,8 +20,9 @@ class ToastsTest < ActionDispatch::IntegrationTest
     assert_select "section.toasts .toast.flash-alert[role=alert]"
   end
 
-  test "no toast region without a message" do
+  test "the toast region is there but empty without a message" do
     get campaigns_path
-    assert_select ".toasts", count: 0
+    assert_select "section.toasts[aria-live=polite]"
+    assert_select ".toast", count: 0
   end
 end

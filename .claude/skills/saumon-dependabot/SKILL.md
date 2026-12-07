@@ -71,7 +71,7 @@ bin/rails test:system
 bin/ci
 ```
 
-Si `ruby` est introuvable dans le `PATH`, utilise `export PATH=/usr/local/rvm/rubies/ruby-3.4.6/bin:$PATH` ; si tu n'y arrives pas, arrête-toi et explique.
+Si `ruby` est introuvable dans le `PATH`, utilise `export PATH=/usr/local/rvm/rubies/ruby-3.4.13/bin:$PATH` ; si tu n'y arrives pas, arrête-toi et explique.
 
 Les tests système lancent Chrome headless et durent plus longtemps : laisse-leur le temps de finir (délai de la commande relevé) au lieu de les interrompre. `bin/ci` rejoue les tests et RuboCop, et ajoute les audits, Brakeman et les seeds : ne saute aucune des quatre commandes parce qu'une précédente a déjà passé.
 

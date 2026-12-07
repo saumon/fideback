@@ -764,6 +764,42 @@ td.cell-person .avatar { width: 1.85rem; height: 1.85rem; margin-right: 0.6rem; 
 td.cell-action { text-align: right; }
 td.cell-action form + form { margin-left: 1rem; }
 
+/* Copie du lien personnel : une pastille azur à côté de « Renvoyer », dont le maillon se balance au survol. */
+.btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-right: 0.85rem;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--azure) 16%, var(--surface));
+  box-shadow: 2px 2px 0 var(--azure);
+  color: var(--ink);
+  vertical-align: middle;
+  cursor: pointer;
+  transition: translate 180ms var(--bounce), box-shadow 180ms, background-color 180ms;
+}
+.btn-icon svg { width: 1.2rem; height: 1.2rem; }
+.btn-icon:hover { translate: -1px -1px; background: color-mix(in srgb, var(--saffron) 40%, var(--surface)); box-shadow: 3px 3px 0 var(--pink); }
+.btn-icon:hover svg { animation: link-swing 500ms var(--bounce); }
+.btn-icon:active { translate: 2px 2px; box-shadow: 0 0 0 var(--pink); }
+@keyframes link-swing { 35% { rotate: -22deg; } 70% { rotate: 14deg; } }
+
+.copy-link-field {
+  display: block;
+  width: 11rem;
+  margin: 0.5rem 0 0 auto;
+  padding: 0.4rem 0.6rem;
+  border: 2px dashed var(--azure);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
 /* Quand la place manque, chaque sondé devient une fiche : nom et statut, puis e-mail, date d'invitation et action. */
 @container (max-width: 36rem) {
   .table-scroll table, .table-scroll tbody, .table-scroll tr, .table-scroll td { display: block; }
@@ -790,6 +826,9 @@ td.cell-action form + form { margin-left: 1rem; }
   .table-scroll td.cell-email { grid-area: email; padding-left: 2.45rem; overflow-wrap: anywhere; font-size: 0.875rem; }
   .table-scroll td.cell-invited { grid-area: invited; padding-left: 2.45rem; font-size: 0.875rem; }
   .table-scroll td.cell-action { grid-area: action; }
+  /* Le lien affiché prend toute la largeur de la fiche. */
+  .table-scroll td.cell-action:has(.copy-link-field:not([hidden])) { grid-area: auto; grid-column: 1 / -1; }
+  .table-scroll .copy-link-field { width: 100%; }
   .table-scroll td.cell-invited::before { content: attr(data-label) "\00a0: "; }
 }
 
