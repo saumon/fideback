@@ -63,14 +63,15 @@ class AdminUsersTest < ActionDispatch::IntegrationTest
     assert_equal [ carol, managers(:bob), managers(:alice) ].map { |m| dom_id(m) }, ids
   end
 
-  test "the screen offers no role change or edit, only deletion of the other managers, and actions on invitations" do
+  test "the screen offers no role change or edit, only deactivation and deletion of the other managers, and actions on invitations" do
     sign_in managers(:alice)
 
     get admin_users_path
 
     assert_select "table:first-of-type input:not([name=authenticity_token]):not([name=_method])", false
-    assert_select "table:first-of-type form", Manager.count - 1
+    assert_select "table:first-of-type form", 2 * (Manager.count - 1)
     assert_select "table:first-of-type form[action=?]", admin_user_path(managers(:bob))
+    assert_select "table:first-of-type form[action=?]", deactivate_admin_user_path(managers(:bob))
     assert_select "main a.btn", text: "Inviter un manager"
   end
 
@@ -206,5 +207,109 @@ class AdminUsersTest < ActionDispatch::IntegrationTest
 
     get campaigns_path
     assert_redirected_to new_manager_session_path
+  end
+
+  test "an active manager's row offers deactivation after a confirmation, and not the admin's own" do
+    sign_in managers(:alice)
+
+    get admin_users_path
+
+    assert_select "##{dom_id(managers(:alice))} .btn-toggle", false
+    assert_select "##{dom_id(managers(:bob))} .status-deactivated", false
+    assert_select "##{dom_id(managers(:bob))} form[action=?][data-turbo-confirm=?]", deactivate_admin_user_path(managers(:bob)), "Désactiver Bob Manager ?" do |forms|
+      assert_nil forms.first["data-turbo-confirm-tone"]
+      assert_includes forms.first["data-turbo-confirm-detail"], "ne pourra plus se connecter"
+      assert_includes forms.first["data-turbo-confirm-detail"], "suspendues"
+      assert_includes forms.first["data-turbo-confirm-detail"], "Rien n'est effacé."
+    end
+  end
+
+  test "a deactivated manager's row carries the badge and offers reactivation without confirmation" do
+    managers(:bob).deactivate!
+    sign_in managers(:alice)
+
+    get admin_users_path
+
+    assert_select "##{dom_id(managers(:bob))}" do
+      assert_select ".status-deactivated", "Désactivé"
+      assert_select "button", text: "Réactiver"
+      assert_select "button", text: "Désactiver", count: 0
+      assert_select "button", text: "Supprimer"
+      assert_select "form[action=?][data-turbo-confirm]", reactivate_admin_user_path(managers(:bob)), false
+    end
+  end
+
+  test "an admin deactivates then reactivates a manager, without any email or loss" do
+    sign_in managers(:alice)
+
+    assert_no_enqueued_emails do
+      assert_no_difference [ "Manager.count", "Campaign.count", "Contact.count" ] do
+        patch deactivate_admin_user_path(managers(:bob))
+        assert_redirected_to admin_users_path
+        assert_response :see_other
+        assert_equal "Le compte de Bob Manager est désactivé.", flash[:notice]
+        assert managers(:bob).reload.deactivated?
+
+        patch reactivate_admin_user_path(managers(:bob))
+        assert_equal "Le compte de Bob Manager est réactivé.", flash[:notice]
+        assert_not managers(:bob).reload.deactivated?
+      end
+    end
+  end
+
+  test "repeating deactivation or reactivation succeeds" do
+    sign_in managers(:alice)
+
+    2.times { patch deactivate_admin_user_path(managers(:bob)) }
+    assert_redirected_to admin_users_path
+    assert managers(:bob).reload.deactivated?
+
+    2.times { patch reactivate_admin_user_path(managers(:bob)) }
+    assert_redirected_to admin_users_path
+    assert_not managers(:bob).reload.deactivated?
+  end
+
+  test "an admin cannot deactivate their own account" do
+    sign_in managers(:alice)
+
+    patch deactivate_admin_user_path(managers(:alice))
+
+    assert_equal "Vous ne pouvez pas désactiver votre propre compte.", flash[:alert]
+    assert_not managers(:alice).reload.deactivated?
+    get admin_users_path
+    assert_response :success
+  end
+
+  test "a manager who is not an admin can neither deactivate nor reactivate" do
+    sign_in managers(:bob)
+
+    patch deactivate_admin_user_path(managers(:alice))
+    assert_response :not_found
+    assert_not managers(:alice).reload.deactivated?
+
+    patch reactivate_admin_user_path(managers(:alice))
+    assert_response :not_found
+  end
+
+  test "a visitor can neither deactivate nor reactivate" do
+    patch deactivate_admin_user_path(managers(:bob))
+    assert_redirected_to new_manager_session_path
+    assert_not managers(:bob).reload.deactivated?
+
+    patch reactivate_admin_user_path(managers(:bob))
+    assert_redirected_to new_manager_session_path
+  end
+
+  test "deactivating or reactivating a manager who no longer exists is a 404" do
+    sign_in managers(:alice)
+    id = managers(:bob).id
+    managers(:bob).destroy!
+
+    patch deactivate_admin_user_path(id)
+    assert_response :not_found
+
+    sign_in managers(:alice)
+    patch reactivate_admin_user_path(id)
+    assert_response :not_found
   end
 end

@@ -172,4 +172,47 @@ class ManagerTest < ActiveSupport::TestCase
     assert QuestionTemplate.exists?(system: true)
     assert QuestionTemplate.exists?(question_templates(:bob_private).id)
   end
+
+  test "deactivating blocks authentication, drops login links and keeps the data" do
+    alice = managers(:alice)
+    alice.login_links.create!(expires_at: 10.minutes.from_now)
+
+    assert_no_difference [ "Campaign.count", "Contact.count" ] do
+      alice.deactivate!
+    end
+
+    assert alice.deactivated?
+    assert_not alice.active_for_authentication?
+    assert_equal :deactivated, alice.inactive_message
+    assert_empty alice.login_links.reload
+  end
+
+  test "deactivating or reactivating twice changes nothing" do
+    bob = managers(:bob)
+    bob.deactivate!
+    first = bob.reload.deactivated_at
+    travel 1.hour do
+      bob.deactivate!
+    end
+    assert_equal first, bob.reload.deactivated_at
+
+    bob.reactivate!
+    salt = bob.reload.authenticatable_salt
+    travel 1.hour do
+      bob.reactivate!
+    end
+    assert_equal salt, bob.reload.authenticatable_salt
+  end
+
+  test "the session salt is Devise's own until a reactivation changes it" do
+    bob = managers(:bob)
+    devise_salt = bob.encrypted_password[0, 29]
+    assert_equal devise_salt, bob.authenticatable_salt
+
+    bob.deactivate!
+    bob.reactivate!
+
+    assert bob.active_for_authentication?
+    assert_not_equal devise_salt, bob.reload.authenticatable_salt
+  end
 end

@@ -446,6 +446,8 @@ button.link-remove:hover { color: var(--danger); text-decoration-color: var(--da
 #error_explanation h2 { font-size: 1.0625rem; font-stretch: 100%; letter-spacing: 0; margin: 0 0 0.25rem; }
 #confirmation-outcome p:last-child,
 #invitation-outcome p:last-child { margin: 0; }
+/* Réponses suspendues : ni succès ni erreur, l'orchidée d'une pause. */
+.callout-paused { border-color: var(--orchid); background: color-mix(in srgb, var(--orchid) 12%, var(--surface)); }
 /* Une invitation invalide n'est pas un succès : même cadre que le résultat d'une confirmation, en safran. */
 #invitation-outcome { border-color: var(--saffron); background: color-mix(in srgb, var(--saffron) 14%, var(--surface)); }
 
@@ -668,6 +670,8 @@ button.link-remove:hover { color: var(--danger); text-decoration-color: var(--da
 .status-system { background: color-mix(in srgb, var(--azure) 18%, var(--surface)); color: #0B4F8A; }
 .status-admin { background: color-mix(in srgb, var(--pink) 18%, var(--surface)); color: #A3154A; }
 .status-unconfirmed { background: color-mix(in srgb, var(--saffron) 25%, var(--surface)); color: #7A4F00; }
+.status-deactivated { background: color-mix(in srgb, var(--orchid) 20%, var(--surface)); color: #6B21A8; animation: pop 480ms var(--bounce) both; }
+.status-deactivated::before { content: ""; width: 0.5rem; height: 0.6rem; border-inline: 0.18rem solid currentColor; }
 .status + .status { margin-left: 0.35rem; }
 .status-pending { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
 .status-expired { background: color-mix(in srgb, var(--saffron) 25%, var(--surface)); color: #7A4F00; }
@@ -763,6 +767,31 @@ td.cell-person { font-weight: 600; white-space: nowrap; }
 td.cell-person .avatar { width: 1.85rem; height: 1.85rem; margin-right: 0.6rem; font-size: 0.6875rem; vertical-align: middle; }
 td.cell-action { text-align: right; }
 td.cell-action form + form { margin-left: 1rem; }
+/* Sur un compte, les deux actions se rangent l'une sous l'autre pour laisser la place aux autres colonnes. */
+td.cell-action:has(.btn-toggle) form { display: block; margin: 0.3rem 0; }
+
+/* Jusqu'à trois badges (rôle, activation, désactivation), qui passent à la ligne alignés. */
+.badges { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+.badges .status + .status { margin-left: 0; }
+
+/* Désactiver (safran) et réactiver (jade) un compte : une pastille qui se soulève au survol. */
+.btn-toggle {
+  padding: 0.3rem 0.85rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--saffron) 28%, var(--surface));
+  box-shadow: 2px 2px 0 var(--saffron);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: translate 180ms var(--bounce), box-shadow 180ms;
+}
+.btn-toggle-on { background: color-mix(in srgb, var(--jade) 24%, var(--surface)); box-shadow: 2px 2px 0 var(--jade); }
+.btn-toggle:hover { translate: -1px -1px; box-shadow: 3px 3px 0 var(--pink); }
+.btn-toggle:active { translate: 2px 2px; box-shadow: 0 0 0 var(--pink); }
 
 /* Copie du lien personnel : une pastille azur à côté de « Renvoyer », dont le maillon se balance au survol. */
 .btn-icon {
@@ -823,12 +852,16 @@ td.cell-action form + form { margin-left: 1rem; }
   .table-scroll td { padding: 0; border: 0; white-space: normal; }
   .table-scroll td.cell-person { grid-area: person; display: flex; align-items: center; min-width: 0; }
   .table-scroll td.cell-status { grid-area: status; justify-self: end; }
+  .table-scroll td.cell-status .badges { justify-content: flex-end; }
   .table-scroll td.cell-email { grid-area: email; padding-left: 2.45rem; overflow-wrap: anywhere; font-size: 0.875rem; }
   .table-scroll td.cell-invited { grid-area: invited; padding-left: 2.45rem; font-size: 0.875rem; }
   .table-scroll td.cell-action { grid-area: action; }
   /* Le lien affiché prend toute la largeur de la fiche. */
   .table-scroll td.cell-action:has(.copy-link-field:not([hidden])) { grid-area: auto; grid-column: 1 / -1; }
   .table-scroll .copy-link-field { width: 100%; }
+  /* Deux actions sur un compte : elles ont leur propre ligne, pour ne pas comprimer la date. */
+  .table-scroll td.cell-action:has(.btn-toggle) { grid-area: auto; grid-column: 1 / -1; padding-top: 0.25rem; }
+  .table-scroll td.cell-action:has(.btn-toggle) form { display: inline-block; margin: 0 0 0 1rem; }
   .table-scroll td.cell-invited::before { content: attr(data-label) "\00a0: "; }
 }
 
@@ -836,6 +869,7 @@ td.cell-action form + form { margin-left: 1rem; }
 @container (max-width: 22rem) {
   .table-scroll tr { grid-template-areas: "person person" "status status" "email email" "invited action"; }
   .table-scroll td.cell-status { justify-self: start; padding-left: 2.45rem; }
+  .table-scroll td.cell-status .badges { justify-content: flex-start; }
 }
 
 .ledger { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }

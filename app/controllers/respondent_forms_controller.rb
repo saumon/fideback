@@ -52,7 +52,8 @@ class RespondentFormsController < ApplicationController
   end
 
   def render_closed
-    redirect_to respondent_form_path(token: @respondent.token), alert: "Cette campagne n'accepte plus de réponses.", status: :see_other
+    message = @campaign.suspended? && !@respondent.submitted? ? "Les réponses à cette campagne sont suspendues." : "Cette campagne n'accepte plus de réponses."
+    redirect_to respondent_form_path(token: @respondent.token), alert: message, status: :see_other
   end
 
   def answers_params

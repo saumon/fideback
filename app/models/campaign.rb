@@ -57,7 +57,12 @@ class Campaign < ApplicationRecord
   end
 
   def accepting_answers?
-    running? && deadline_on >= Date.current
+    open_for_answers? && !manager.deactivated?
+  end
+
+  # La campagne accepterait des réponses si l'Admin n'avait pas désactivé le compte de son manager.
+  def suspended?
+    open_for_answers? && manager.deactivated?
   end
 
   # Évalué en base : l'association peut être chargée avant la dernière soumission.
@@ -95,6 +100,10 @@ class Campaign < ApplicationRecord
   end
 
   private
+
+  def open_for_answers?
+    running? && deadline_on >= Date.current
+  end
 
   def contact_selection
     @contact_selection ||= {}

@@ -183,14 +183,13 @@ class AdminInvitationsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "the only action on existing accounts is deletion" do
+  test "the only actions on existing accounts are deactivation and deletion" do
     sign_in managers(:alice)
 
     get admin_users_path
 
-    assert_select "table:first-of-type form", Manager.count - 1
-    assert_select "table:first-of-type form" do |forms|
-      forms.each { |form| assert_equal "delete", form.at_css("input[name=_method]")["value"] }
-    end
+    bob = managers(:bob)
+    actions = css_select("table:first-of-type form").map { |form| form["action"] }
+    assert_equal [ deactivate_admin_user_path(bob), admin_user_path(bob) ], actions
   end
 end

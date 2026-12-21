@@ -12,6 +12,66 @@ class RespondentFormsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  SUSPENDED = "Les réponses à cette campagne sont suspendues.".freeze
+
+  test "a deactivated manager's campaign shows the suspension, with saved answers read-only" do
+    answer_fully(respondents(:rose))
+    managers(:alice).deactivate!
+
+    get form_path
+
+    assert_select ".callout-paused", SUSPENDED
+    assert_select ".callout-alert", false
+    assert_select "textarea[disabled]", text: /Un commentaire/
+    assert_select "textarea:not([disabled])", false
+    assert_select "input[type=submit]", false
+  end
+
+  test "a form left open cannot be saved or submitted while suspended" do
+    managers(:alice).deactivate!
+
+    assert_no_difference "Answer.count" do
+      patch form_path, params: { answers: full_answers }
+      assert_redirected_to form_path
+      assert_equal SUSPENDED, flash[:alert]
+
+      post submit_path, params: { answers: full_answers }
+      assert_equal SUSPENDED, flash[:alert]
+    end
+
+    assert_not respondents(:rose).reload.submitted?
+    assert campaigns(:running_campaign).reload.running?
+  end
+
+  test "a respondent who already submitted sees no suspension" do
+    submit_fully(respondents(:rose))
+    managers(:alice).deactivate!
+
+    get form_path
+
+    assert_select ".callout", /Vous avez soumis vos réponses/
+    assert_select ".callout-paused", false
+  end
+
+  test "a closed campaign of a deactivated manager is finished, not suspended" do
+    managers(:alice).deactivate!
+    campaigns(:running_campaign).close!
+
+    get form_path
+
+    assert_select ".callout-alert", /terminée/
+    assert_select ".callout-paused", false
+  end
+
+  test "the same link takes answers again after reactivation" do
+    managers(:alice).deactivate!
+    managers(:alice).reactivate!
+
+    post submit_path, params: { answers: full_answers }
+
+    assert respondents(:rose).reload.submitted?
+  end
+
   test "launch sends one invitation per respondent with their link" do
     campaign = campaigns(:draft_campaign)
     managers(:alice)

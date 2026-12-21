@@ -48,6 +48,42 @@ class Manager < ApplicationRecord
     super && !Setting.login_link_required?
   end
 
+  def deactivated?
+    deactivated_at.present?
+  end
+
+  # Désactivation par l'Admin : plus aucune connexion, et ses campagnes n'acceptent plus de réponses. Rien n'est
+  # effacé, sauf les liens de connexion en cours. Sans effet sur un compte déjà désactivé.
+  def deactivate!
+    return if deactivated?
+
+    transaction do
+      update!(deactivated_at: Time.current)
+      login_links.delete_all
+    end
+  end
+
+  # Sans effet sur un compte actif, dont les sessions restent ouvertes.
+  def reactivate!
+    update!(deactivated_at: nil, reactivated_at: Time.current) if deactivated?
+  end
+
+  # Devise interroge cette méthode à la connexion et à chaque requête d'une session ouverte.
+  def active_for_authentication?
+    super && !deactivated?
+  end
+
+  def inactive_message
+    deactivated? ? :deactivated : super
+  end
+
+  # La session et le cookie « se souvenir de moi » sont comparés à cette valeur : ceux ouverts avant une
+  # réactivation ne valent plus, même s'ils n'ont servi à rien pendant la désactivation. Tant qu'un compte n'a
+  # jamais été réactivé, c'est la valeur de Devise.
+  def authenticatable_salt
+    reactivated_at ? "#{super}#{reactivated_at.strftime("%s%6N")}" : super
+  end
+
   # Envoie un nouvel e-mail d'activation dont le lien remplace les précédents.
   # Jamais resend_confirmation_instructions seul : il renvoie le même jeton tant
   # qu'il n'a pas expiré, et chaque e-mail déjà envoyé continuerait de marcher.

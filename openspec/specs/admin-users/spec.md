@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Donner à l'Admin du site une vue des managers inscrits, y compris ceux qui n'ont pas encore activé leur compte, le moyen d'inviter de nouveaux managers et celui de supprimer un manager, sans autre modification des comptes existants.
+Donner à l'Admin du site une vue des managers inscrits, y compris ceux qui n'ont pas encore activé leur compte, le moyen d'inviter de nouveaux managers et celui de désactiver, réactiver ou supprimer un manager, sans autre modification des comptes existants.
 
 ## Requirements
 

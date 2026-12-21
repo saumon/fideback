@@ -7,6 +7,8 @@
 
 <% if @respondent.submitted? %>
   <p class="callout">Vous avez soumis vos réponses. Merci ! Elles ne sont plus modifiables.</p>
+<% elsif @campaign.suspended? %>
+  <p class="callout callout-paused">Les réponses à cette campagne sont suspendues.</p>
 <% elsif !@campaign.accepting_answers? %>
   <p class="callout callout-alert">Cette campagne est terminée : les réponses ne sont plus acceptées.</p>
 <% end %>

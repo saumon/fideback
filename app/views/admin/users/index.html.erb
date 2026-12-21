@@ -15,12 +15,20 @@
           <td class="cell-person"><span class="avatar voice-<%= manager.id % ApplicationHelper::VOICE_COUNT %>" aria-hidden="true"><%= initials(manager.name) %></span><%= manager.name %></td>
           <td class="muted cell-email"><%= manager.email %></td>
           <td class="cell-status">
-            <span class="status status-<%= manager.role %>"><%= manager.admin? ? "Admin" : "Manager" %></span>
-            <% unless manager.confirmed? %><span class="status status-unconfirmed">Non confirmé</span><% end %>
+            <span class="badges">
+              <span class="status status-<%= manager.role %>"><%= manager.admin? ? "Admin" : "Manager" %></span>
+              <% unless manager.confirmed? %><span class="status status-unconfirmed">Non confirmé</span><% end %>
+              <% if manager.deactivated? %><span class="status status-deactivated">Désactivé</span><% end %>
+            </span>
           </td>
           <td class="muted cell-invited" data-label="Inscrit le"><%= l(manager.created_at, format: :short) %></td>
           <td class="cell-action">
             <% unless manager == current_manager %>
+              <% if manager.deactivated? %>
+                <%= button_to "Réactiver", reactivate_admin_user_path(manager), method: :patch, class: "btn-toggle btn-toggle-on", form: { class: "inline" } %>
+              <% else %>
+                <%= button_to "Désactiver", deactivate_admin_user_path(manager), method: :patch, class: "btn-toggle", form: { class: "inline", data: { turbo_confirm: "Désactiver #{manager.name} ?", turbo_confirm_detail: "Cette personne ne pourra plus se connecter et les réponses à ses campagnes en cours seront suspendues. Rien n'est effacé.", turbo_confirm_icon: "lock" } } %>
+              <% end %>
               <%= button_to "Supprimer", admin_user_path(manager), method: :delete, class: "link link-remove", form: { class: "inline", data: { turbo_confirm: "Supprimer #{manager.name} ?", turbo_confirm_detail: delete_manager_detail(@campaign_counts.fetch(manager.id, 0)), turbo_confirm_tone: "danger", turbo_confirm_icon: "trash" } } %>
             <% end %>
           </td>

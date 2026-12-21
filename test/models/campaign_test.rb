@@ -225,4 +225,32 @@ class CampaignTest < ActiveSupport::TestCase
       other.close_when_complete!
     end
   end
+
+  test "a deactivated manager suspends a running campaign until reactivation" do
+    campaign = campaigns(:running_campaign)
+
+    campaign.manager.deactivate!
+    assert_not campaign.accepting_answers?
+    assert campaign.suspended?
+    assert campaign.running?
+
+    campaign.manager.reactivate!
+    assert campaign.accepting_answers?
+    assert_not campaign.suspended?
+  end
+
+  test "an overdue or closed campaign is finished rather than suspended" do
+    campaign = campaigns(:running_campaign)
+    campaign.manager.deactivate!
+
+    travel_to campaign.deadline_on + 1.day do
+      assert_not campaign.suspended?
+      campaign.manager.reactivate!
+      assert_not campaign.accepting_answers?
+    end
+
+    campaign.manager.deactivate!
+    campaign.close!
+    assert_not campaign.suspended?
+  end
 end
