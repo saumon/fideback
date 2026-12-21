@@ -1,10 +1,10 @@
 ---
 name: saumon-finish
-description: Termine une session de travail sur Fideback : vérifie si le README est à jour, lance les vérifications (tests, RuboCop, tests système, bin/ci), committe tous les fichiers modifiés en conventional commit en anglais après validation du message, puis propose le push. À invoquer explicitement avec /saumon-finish.
+description: Termine une session de travail sur Fideback : vérifie que les changes OpenSpec sont archivés et si le README est à jour, lance les vérifications (tests, RuboCop, tests système, bin/ci), committe tous les fichiers modifiés en conventional commit en anglais après validation du message, puis propose le push. À invoquer explicitement avec /saumon-finish.
 disable-model-invocation: true
 ---
 
-Termine le travail en cours : README, vérifications, commit, push. Chaque étape qui écrit (modification du README, commit, push) attend une confirmation explicite de l'utilisateur. Réponds en français ; le message de commit est en anglais.
+Termine le travail en cours : changes OpenSpec, README, vérifications, commit, push. Chaque étape qui écrit (modification du README, commit, push) attend une confirmation explicite de l'utilisateur. Réponds en français ; le message de commit est en anglais.
 
 Pour toutes les questions à l'utilisateur, utilise `AskUserQuestion`.
 
@@ -15,11 +15,23 @@ Lance `git status --short` et `git branch --show-current`.
 - Si l'arbre est propre, dis-le et arrête-toi : il n'y a rien à committer.
 - Sinon, garde en tête la liste des fichiers modifiés et non suivis, elle sert aux étapes suivantes.
 
-## 2. README
+## 2. Changes OpenSpec archivés
+
+Lance `openspec list --json` : `changes` contient les changes qui ne sont pas encore archivés.
+
+- Si la liste est vide, dis-le en une phrase et passe à l'étape 3.
+- Sinon, avertis et demande quoi faire. La question doit nommer elle-même chaque change concerné, avec l'avancement de ses tâches (`completedTasks` / `totalTasks`). Les choix sont :
+  - *Archiver d'abord* : lance le skill `openspec-archive-change` pour le ou les changes que l'utilisateur désigne, puis reprends à l'étape 1, car l'archivage modifie des fichiers.
+  - *Ignorer et continuer* : poursuis à l'étape 3 sans rien archiver, et mentionne les changes non archivés dans le résumé final.
+  - *Annuler* : arrête-toi sans rien modifier.
+
+N'archive jamais sans ce choix. Une réponse vide ou ambiguë ne vaut pas « ignorer » : repose la question. Si la commande échoue ou renvoie un JSON invalide, montre l'erreur et propose seulement *Ignorer et continuer* ou *Annuler*.
+
+## 3. README
 
 Demande : « Faut-il vérifier que le README est à jour ? » (oui / non).
 
-Si non, passe à l'étape 3.
+Si non, passe à l'étape 4.
 
 Si oui :
 1. Lis `README.md`, `docs/fonctionnement.md` et le diff (`git diff HEAD` et les fichiers non suivis).
@@ -50,7 +62,7 @@ Le README est la vitrine du projet sur GitHub : il reste court, professionnel et
 - Badges : n'en ajoute ni n'en retire sans que l'utilisateur le demande, sauf pour refléter un changement réel (version de Ruby ou de Rails). N'invente jamais un badge dont tu ne peux pas vérifier la source (licence absente, workflow inexistant).
 - Ne documente pas ce que le code dit déjà (noms de classes, détails d'implémentation) : seulement ce qu'un utilisateur, un administrateur ou un contributeur doit savoir.
 
-## 3. Vérifications (bloquantes)
+## 4. Vérifications (bloquantes)
 
 Lance, dans cet ordre :
 
@@ -65,9 +77,9 @@ Les tests système lancent Chrome headless et durent plus longtemps que les autr
 
 Préfixe ces commandes par `source /usr/local/rvm/scripts/rvm && rvm use "$(cat .ruby-version)"` : ajouter seulement Ruby au `PATH` ne suffit pas quand le shell garde les gems d'une autre version. Si tu n'y arrives pas, arrête-toi et explique.
 
-**Refus de committer.** Si l'une des quatre commandes échoue, y compris les tests système ou `bin/ci`, ou ne peut pas s'exécuter (Chrome absent, délai dépassé, commande interrompue), **arrête-toi** : montre la sortie utile (échecs, offenses, avertissements Brakeman, vulnérabilités) et refuse de passer aux étapes 4 à 7. Aucun fichier n'est stagé, aucun commit ni push n'est fait, même si l'utilisateur le demande en cours de route : seul un nouveau passage du skill avec les quatre commandes au vert permet de committer. Ne contourne pas l'échec, ne désactive aucun test ni aucune règle, ne relance pas en boucle un test instable pour obtenir un vert sans en parler. L'utilisateur corrige, ou te demande de le faire, puis relance le skill.
+**Refus de committer.** Si l'une des quatre commandes échoue, y compris les tests système ou `bin/ci`, ou ne peut pas s'exécuter (Chrome absent, délai dépassé, commande interrompue), **arrête-toi** : montre la sortie utile (échecs, offenses, avertissements Brakeman, vulnérabilités) et refuse de passer aux étapes 5 à 8. Aucun fichier n'est stagé, aucun commit ni push n'est fait, même si l'utilisateur le demande en cours de route : seul un nouveau passage du skill avec les quatre commandes au vert permet de committer. Ne contourne pas l'échec, ne désactive aucun test ni aucune règle, ne relance pas en boucle un test instable pour obtenir un vert sans en parler. L'utilisateur corrige, ou te demande de le faire, puis relance le skill.
 
-## 4. Fichiers à committer
+## 5. Fichiers à committer
 
 Tous les fichiers modifiés sont committés, y compris les fichiers non suivis non ignorés. Avant de stager :
 
@@ -77,7 +89,7 @@ Tous les fichiers modifiés sont committés, y compris les fichiers non suivis n
 
 Stage ensuite tout le reste (`git add -A`, en retirant avec `git restore --staged` ce que l'utilisateur a exclu) puis montre `git status --short`.
 
-## 5. Message de commit
+## 6. Message de commit
 
 Rédige **un seul** commit couvrant tout le diff stagé, en lisant `git diff --cached` (pas seulement les noms de fichiers), et en t'alignant sur le style de `git log --oneline -10`.
 
@@ -103,7 +115,7 @@ Les choix sont : *Oui, committer*, *Modifier* (l'utilisateur précise les change
 
 Ne committe qu'après un « oui » explicite sur la dernière version posée. Une réponse vide, « sans préférence » ou ambiguë n'est pas un « oui » : explique-le et reposte la question.
 
-## 6. Commit
+## 7. Commit
 
 Commite avec le message validé, transmis tel quel (heredoc ou `-F`). N'utilise pas `--no-verify` et ne fais pas de `--amend`.
 
@@ -111,7 +123,7 @@ Si un hook échoue, montre l'erreur, ne contourne rien, et arrête-toi : le comm
 
 Affiche ensuite `git log --oneline -1`.
 
-## 7. Push
+## 8. Push
 
 Avant de poser la question, lance `git log --oneline @{u}..HEAD` (sans amont, `git log --oneline` limité aux derniers commits) pour connaître les commits réellement non poussés. N'annonce jamais un nombre ou une liste de commits que cette commande ne montre pas.
 
@@ -124,6 +136,6 @@ Demande : « Pousser maintenant ? » en indiquant la branche courante et la list
 
 Si l'utilisateur refuse, termine sans pousser. En cas d'échec du push (branche en retard, droits), affiche l'erreur et ne tente rien d'autre sans accord.
 
-## 8. Résumé
+## 9. Résumé
 
-Termine par un résumé court : README (vérifié / modifié / ignoré), vérifications (tests, RuboCop, tests système et `bin/ci` passés), hash et titre du commit, push (fait / non fait).
+Termine par un résumé court : changes OpenSpec (tous archivés, ou noms de ceux laissés non archivés), README (vérifié / modifié / ignoré), vérifications (tests, RuboCop, tests système et `bin/ci` passés), hash et titre du commit, push (fait / non fait).
